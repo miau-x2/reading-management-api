@@ -1,0 +1,68 @@
+server:
+  port: 8080
+  servlet:
+    session:
+      cookie:
+        name: SID
+        path: /
+        http-only: true
+        secure: false
+        same-site: lax
+      timeout: 1h
+
+spring:
+  application:
+    name: reading-management
+
+  jpa:
+    open-in-view: false
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+        highlight_sql: true
+        auto_quote_keyword: true
+
+    hibernate:
+      ddl-auto: validate
+
+  quartz:
+    job-store-type: jdbc
+    jdbc:
+      initialize-schema: always
+    overwrite-existing-jobs: true
+    properties:
+      org:
+        quartz:
+          scheduler:
+            instanceName: ClusteredScheduler
+            instanceId: AUTO
+          threadPool:
+            class: org.quartz.simpl.SimpleThreadPool
+            threadCount: 4
+          jobStore:
+            class: org.springframework.scheduling.quartz.LocalDataSourceJobStore
+            driverDelegateClass: org.quartz.impl.jdbcjobstore.StdJDBCDelegate
+            tablePrefix: QRTZ_
+            isClustered: true
+            clusterCheckinInterval: 30000
+
+logging:
+  level:
+    root: info
+
+app:
+  datasource:
+    main:
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: ${MYSQL_URL}
+      username: ${MYSQL_USERNAME}
+      password: ${MYSQL_PASSWORD}
+      type: com.zaxxer.hikari.HikariDataSource
+    quartz:
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      url: ${QRTZ_MYSQL_URL}
+      username: ${QRTZ_MYSQL_USERNAME}
+      password: ${QRTZ_MYSQL_PASSWORD}
+      type: com.zaxxer.hikari.HikariDataSource
